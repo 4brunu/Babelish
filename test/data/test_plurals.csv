@@ -1,0 +1,11 @@
+Variables,English,French,Spanish,Comments,Type
+app_title,My App,Mon App,Mi App,Application title,string
+welcome_message,Welcome!,Bienvenue!,¡Bienvenido!,Greeting message,string
+message_count.one,%d message,%d message,%d mensaje,Message count singular,plural
+message_count.other,%d messages,%d messages,%d mensajes,Message count plural,plural
+items_remaining.zero,No items left,Aucun élément,Sin elementos,No items case,plural
+items_remaining.one,1 item left,1 élément restant,1 elemento restante,One item case,plural
+items_remaining.other,%d items left,%d éléments restants,%d elementos restantes,Multiple items case,plural
+photo_count.one,%d photo,%d photo,%d foto,One photo case,plural
+photo_count.other,%d photos,%d photos,%d fotos,Multiple photos case,plural
+settings_title,Settings,Paramètres,Configuración,Settings screen title,string

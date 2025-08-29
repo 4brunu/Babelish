@@ -66,6 +66,97 @@ See [.babelish.sample](.babelish.sample) file in the doc folder. as the possible
 **For more details, check the documentation:**
 https://github.com/netbe/Babelish/wiki/How-to-Use
 
+## Plurals Support (CLDR)
+
+Babelish supports proper pluralization following Unicode CLDR (Common Locale Data Repository) rules for grammatically correct translations across all languages.
+
+### CSV Format for Plurals:
+```csv
+Variables,English,French,Polish,Arabic,Comments,Type
+app_title,My App,Mon App,Moja Aplikacja,تطبيقي,Application title,string
+message_count.one,%d message,%d message,%d wiadomość,رسالة واحدة,Message count singular,plural
+message_count.other,%d messages,%d messages,%d wiadomości,رسائل,Message count plural,plural
+items_remaining.zero,No items,Aucun élément,Brak elementów,لا توجد عناصر,No items case,plural
+items_remaining.one,1 item,1 élément,1 element,عنصر واحد,One item case,plural
+items_remaining.few,%d items,%d éléments,%d elementy,عناصر,Few items case (Polish 2-4),plural
+items_remaining.many,%d items,%d éléments,%d elementów,عناصر,Many items case (Polish 5+),plural
+items_remaining.other,%d items,%d éléments,%d elementów,عناصر,Default case,plural
+```
+
+### CLDR Categories:
+- **zero**: Special case for "no items" (not always 0!)
+- **one**: Singular grammatical form
+- **two**: Dual form (Arabic, Hebrew, etc.)
+- **few**: Small group (Polish 2-4, Lithuanian 2-10)
+- **many**: Large group (Polish 5+, Lithuanian 11+)
+- **other**: Default/fallback (always required)
+
+### Language-Specific Rules:
+- **English/German/Spanish**: `one`, `other`
+- **French**: `one`, `other`
+- **Polish/Russian**: `one`, `few`, `many`, `other`
+- **Arabic**: `zero`, `one`, `two`, `few`, `many`, `other`
+
+### Usage with Plurals:
+
+Convert CSV with plurals to iOS (creates .strings + .stringsdict):
+```bash
+babelish csv2strings -i translations.csv -L English:en,French:fr --plurals-support
+```
+
+Convert CSV with plurals to Android (creates XML with `<plurals>`):
+```bash
+babelish csv2android -i translations.csv -L English:en,French:fr --plurals-support
+```
+
+Convert CSV with plurals to String Catalog (creates .xcstrings with variations):
+```bash
+babelish csv2xcstrings -i translations.csv -L English:en,French:fr --plurals-support
+```
+
+### Generated Output Examples:
+
+**iOS .stringsdict:**
+```xml
+<key>message_count</key>
+<dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%#@message_count@</string>
+    <key>message_count</key>
+    <dict>
+        <key>NSStringFormatSpecTypeKey</key>
+        <string>NSStringPluralRuleType</string>
+        <key>one</key>
+        <string>%d message</string>
+        <key>other</key>
+        <string>%d messages</string>
+    </dict>
+</dict>
+```
+
+**Android strings.xml:**
+```xml
+<plurals name="message_count">
+    <item quantity="one">%d message</item>
+    <item quantity="other">%d messages</item>
+</plurals>
+```
+
+**String Catalog (.xcstrings):**
+```json
+"message_count": {
+    "localizations": {
+        "en": {
+            "variations": {
+                "plural": {
+                    "one": {"stringUnit": {"value": "%d message"}},
+                    "other": {"stringUnit": {"value": "%d messages"}}
+                }
+            }
+        }
+    }
+}
+```
 
 ## Development
 

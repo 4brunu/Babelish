@@ -10,13 +10,15 @@ module Babelish
     attr_accessor :csv_separator
     attr_accessor :excluded_states, :state_column, :keys_column, :comments_column
     attr_accessor :languages
+    attr_accessor :plurals_support
 
     def initialize(filename, langs, args = {})
       default_args = {
         :excluded_states => [],
         :state_column => nil,
         :keys_column => 0,
-        :csv_separator => ","
+        :csv_separator => ",",
+        :plurals_support => false
       }
 
       args = default_args.merge!(args)
@@ -40,8 +42,10 @@ module Babelish
       @csv_separator = args[:csv_separator]
       @ignore_lang_path = args[:ignore_lang_path]
       @stripping = args[:stripping]
+      @plurals_support = args[:plurals_support]
       @languages = []
       @comments = {}
+      @plural_handler = PluralHandler.new if @plurals_support
     end
 
     def create_file_from_path(file_path)
@@ -185,5 +189,53 @@ module Babelish
       end
       return output
     end
+
+    def load_csv_data
+      csv_data = []
+      is_first_row = true
+      
+      CSV.foreach(@csv_filename, :quote_char => '"', :col_sep => @csv_separator, :row_sep => :auto) do |row|
+        next if row.nil? || row.empty?
+        
+        # Convert row array to hash using first row as headers
+        if is_first_row
+          @headers = row
+          is_first_row = false
+          next
+        end
+        
+        row_hash = {}
+        @headers.each_with_index do |header, index|
+          row_hash[header] = row[index]
+        end
+        csv_data << row_hash
+      end
+      csv_data
+    end
+
+    def plurals_data
+      @plurals_data ||= begin
+        return [{}, []] unless @plurals_support && @plural_handler
+        
+        csv_data = load_csv_data
+        @plural_handler.detect_plurals(csv_data)
+      end
+    end
+
+    def regular_strings_data
+      plurals_data[1]
+    end
+
+    def plurals_hash
+      plurals_data[0]
+    end
+
+    def has_plurals?
+      @plurals_support && !plurals_hash.empty?
+    end
+    
+    protected
+    
+    attr_reader :plural_handler, :headers
   end
 end

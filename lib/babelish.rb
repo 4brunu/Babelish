@@ -28,6 +28,7 @@ require "babelish/xcstrings2csv"
 require "babelish/language"
 require "babelish/keys"
 require "babelish/google_doc"
+require "babelish/plural_handler"
 
 # iOS specific
 require "babelish/xcode_macros"

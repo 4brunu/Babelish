@@ -19,6 +19,7 @@ Gem::Specification.new do |s|
   s.license = 'MIT'
 
   s.add_dependency "thor", "1.0.1"
+  s.add_dependency "twitter_cldr", "~> 6.0"
 
   s.add_dependency "google_drive", "~> 3.0.5"
   s.add_dependency "nokogiri"

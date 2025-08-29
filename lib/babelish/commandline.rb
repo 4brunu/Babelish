@@ -30,6 +30,7 @@ class Commandline < Thor
     method_option :output_basenames, :type => :array, :aliases => "-o", :desc => "Basename of output files"
     method_option :stripping, :type => :boolean, :aliases => "-N", :default => false, :desc => "Strips values of spreadsheet"
     method_option :ignore_lang_path, :type => :boolean, :aliases => "-I", :lazy_default => false, :desc => "Ignore the path component of langs"
+    method_option :plurals_support, :type => :boolean, :aliases => "-P", :default => false, :desc => "Enable plural support with CLDR rules"
     method_option :fetch, :type => :boolean, :desc => "Download file from Google Drive"
     method_option :sheet, :type => :numeric, :desc => "Index of worksheet to download. First index is 0"
     if klass[:name] == "CSV2Strings"
